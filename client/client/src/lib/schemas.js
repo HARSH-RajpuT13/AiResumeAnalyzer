@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 export const analysisFormSchema = z.object({
   targetRole: z.string().min(2, 'Enter the target role'),
-  resumeText: z.string().min(80, 'Paste more resume content or upload a PDF'),
+  resumeText: z.string().optional().default(''),
   jobDescription: z.string().min(40, 'Paste the job description'),
 })
 

@@ -58,13 +58,11 @@ export default function Dashboard() {
     mutationFn: async () => {
       const payload = new FormData()
       payload.append('targetRole', form.targetRole)
-      payload.append('resumeText', form.resumeText)
+      if (form.resumeText.trim()) payload.append('resumeText', form.resumeText)
       payload.append('jobDescription', form.jobDescription)
       if (file) payload.append('resume', file)
 
-      const { data } = await api.post('/analysis', payload, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      })
+      const { data } = await api.post('/analysis', payload)
       return data
     },
     onSuccess: (data) => {
@@ -80,11 +78,24 @@ export default function Dashboard() {
     setForm((current) => ({ ...current, [field]: value }))
   }
 
+  function handleFileChange(event) {
+    const selectedFile = event.target.files?.[0] || null
+    setFile(selectedFile)
+
+    if (selectedFile && form.resumeText === sampleResume) {
+      updateField('resumeText', '')
+    }
+  }
+
   function handleSubmit(event) {
     event.preventDefault()
     const result = analysisFormSchema.safeParse(form)
     if (!result.success) {
       setError(result.error.issues[0].message)
+      return
+    }
+    if (!file && form.resumeText.trim().length < 80) {
+      setError('Paste more resume content or upload a PDF')
       return
     }
     analyzeMutation.mutate()
@@ -119,7 +130,7 @@ export default function Dashboard() {
               <label className="upload-box">
                 <UploadCloud size={22} />
                 <span>{file ? file.name : 'Upload resume PDF'}</span>
-                <input type="file" accept="application/pdf,.pdf,.txt,.md" onChange={(event) => setFile(event.target.files?.[0] || null)} />
+                <input type="file" accept="application/pdf,.pdf,.txt,.md" onChange={handleFileChange} />
               </label>
 
               <label>
